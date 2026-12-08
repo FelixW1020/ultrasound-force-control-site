@@ -9,7 +9,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 PATH = json.load(open(os.path.join(ROOT, "assets", "map-path.json")))
 
 SITE = "Ergodic ultrasound scanning"
-SUB = "UR3e · Duke University"
+SUB = "Robot scanning for pigmented skin lesions · Duke University"
 CREDIT = "Built in a Duke University robotics lab. Planner by Jacob Search, after Sun et al. (IEEE T-RO, 2025)."
 
 # one entry per stop on the map, in order
@@ -144,16 +144,30 @@ def index():
     out += f"""<header class="top wrap">
   <div><h1 class="site">{SITE}</h1><p class="mono muted">{SUB}</p></div>
 </header>
-<section class="wrap intro" aria-label="What this project is">
+<section class="wrap why" aria-label="Why this matters">
+  <div>
+    <p class="tag">Why</p>
+    <p class="lead">Melanoma begins in the skin cells that make pigment. Found while it is still local, more than 99% of patients are alive five years later. Once it has spread to distant organs, 36% are.</p>
+  </div>
+  <div class="why-body">
+    <p class="intro-body">Doctors find it by looking at dark spots and deciding which ones to cut out and test. Measurements help: electrical impedance, which an FDA-approved device has used to flag melanoma since 2017, and high-frequency ultrasound, which estimates how deep a lesion reaches.</p>
+    <p class="intro-body ink">This project asks whether a robot arm can do that scanning: find the pigmented spots, spend its time on them, and take the measurements in contact.</p>
+  </div>
+</section>
+<section class="wrap intro" aria-label="How the robot does it">
   <div class="intro-text">
-    <p class="lead">A robot arm that scans a surface on its own. It looks at the surface, plans where to spend its time, then follows that path in contact while a sensor measures what it touches.</p>
-    <p class="intro-body">It is groundwork for robotic ultrasound and bioimpedance scanning. The tests here use a tray with painted shapes that stand in for the areas worth scanning.</p>
+    <p class="tag">How</p>
+    <p class="lead">On the bench, painted shapes on a tray stand in for pigmented spots. The robot looks, plans and measures in three steps.</p>
   </div>
   <ol class="how">
-    <li><img src="assets/fig/intro_scan.png" width="1150" height="1150" alt="Depth-camera scan of the tray, in the camera's own colours"><p><b>1</b> Look</p><span>a depth camera scans the tray</span></li>
-    <li><img src="assets/fig/traj51.png" width="1150" height="1150" alt="Planned path over the tray, passing through every dark shape"><p><b>2</b> Plan</p><span>the path spends more time on the dark shapes</span></li>
-    <li><img src="assets/fig/intro_phase.png" width="1150" height="1150" alt="Readings along the traced path, darker where the impedance phase is lower, mostly over the shapes"><p><b>3</b> Trace and measure</p><span>impedance phase along the path; darker is lower</span></li>
+    <li><img src="assets/fig/intro_scan.png" width="1150" height="1150" alt="Depth-camera scan of the tray, in the camera's own colours"><p><b>1</b> Look</p><span>a depth camera finds the dark areas</span></li>
+    <li><img src="assets/fig/traj51.png" width="1150" height="1150" alt="Planned path over the tray, passing through every dark shape"><p><b>2</b> Plan</p><span>the path spends more time on the darkest ones</span></li>
+    <li><img src="assets/fig/intro_phase.png" width="1150" height="1150" alt="Readings along the traced path, darker where the impedance phase is lower, mostly over the shapes"><p><b>3</b> Trace and measure</p><span>impedance along the path; phase drops over the shapes</span></li>
   </ol>
+</section>
+<section class="wrap limits" aria-label="Limits">
+  <p class="tag muted-tag">Limits</p>
+  <p>Not a medical device, and not yet tried on skin. On real skin, darkness alone would mislead: it varies with skin tone, and melanoma in darker skin often appears on the palms, soles and nails, where it tends to be found later. The map would need to look for spots that differ from the skin around them.</p>
 </section>
 <main class="wrap map-wrap">
   <p class="mono muted map-label">How it got here · Dec 2024 – Nov 2026 · pick a stop</p>
@@ -161,7 +175,13 @@ def index():
   {map_svg("mobile")}
   <ol class="previews" aria-label="Stops">{previews()}</ol>
 </main>
-<footer class="wrap foot"><p class="mono muted">{CREDIT}</p></footer>
+<footer class="wrap foot"><p class="mono muted">{CREDIT}</p>
+<p class="mono muted sources">Sources:
+<a href="https://www.cancer.org/cancer/types/melanoma-skin-cancer/detection-diagnosis-staging/survival-rates-for-melanoma-skin-cancer-by-stage.html">American Cancer Society, survival by stage (2015–2021 data)</a> ·
+<a href="https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMA/pma.cfm?ID=P150046">FDA PMA P150046, Nevisense (2017)</a> ·
+<a href="https://pubmed.ncbi.nlm.nih.gov/24841846/">Malvehy et al., Br J Dermatol 2014</a> ·
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7262812">high-frequency ultrasound vs Breslow thickness</a> ·
+<a href="https://www.skincancer.org/skin-cancer-information/skin-cancer-skin-of-color">Skin Cancer Foundation, skin of color</a></p></footer>
 <script>
   // hovering a stop on the map highlights its preview, and the other way round
   const on = (i, v) => document.querySelectorAll(`[data-i="${{i}}"]`).forEach(el => el.classList.toggle("lit", v));
