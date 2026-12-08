@@ -15,48 +15,35 @@ CREDIT = "Built in a Duke University robotics lab. Planner by Jacob Search, afte
 # one entry per stop on the map, in order
 STOPS = [
     dict(title="Bench setup", short="Dec 2024", date="Dec 2024 – Jun 2025",
-         body="The project started in simulation: a PyBullet model of the UR3e and an admittance controller "
-              "that yields to measured force. The first camera calibration lined up the colour and depth "
-              "images over a paper test sheet on the bench.",
-         numbers=[], figs=[("bench_2024.jpg", "calibration image from the first camera setup · Dec 2024")]),
+         line="A PyBullet model of the arm, a force controller, and the first camera calibration.",
+         numbers="", figs=[("bench_2024.jpg", "calibration image from the first camera setup")]),
     dict(title="Hand-eye calibration", short="Sep 2026", date="Sep 2026",
-         body="Before the arm can go where the camera points, it has to know where the camera sits on its wrist. "
-              "We solved that transform with OpenCV's hand-eye methods from a ChArUco board, then checked it by "
-              "touching known points with the probe.",
-         numbers=["five OpenCV solvers compared", "held-out touches: about 6 mm median error"],
+         line="Finding where the camera sits on the wrist, then checking it by touch.",
+         numbers="held-out touches: about 6 mm median error",
          figs=[("charuco.png", "the 5 × 6 ChArUco board, 30 mm squares")]),
     dict(title="Contact force", short="Oct 2026", date="Oct 2026",
-         body="The probe has to stay on the surface without bouncing. Tracing a path on a box lid at 2 N, the "
-              "force rang on the stiff patches and one run tripped the 6 N limit. Halving the gain stopped the "
-              "ringing and the run finished.",
-         numbers=["gain 0.003    aborted at 70%   ±0.58 N", "gain 0.0015   completed        ±0.34 N"],
+         line="Halving the gain stopped the force ringing on stiff patches.",
+         numbers="gain 0.003: aborted at 70%, ±0.58 N      gain 0.0015: completed, ±0.34 N",
          figs=[("force_compare.png", "contact force along the path, three runs at 2 N")]),
     dict(title="First ergodic plan", short="Oct 21", date="Oct 21 – 29, 2026",
-         body="The planner gives every point of a scan a weight and asks the path to spend time in proportion "
-              "to it. On the first lid scans, tape, walls and paper all carried weight, so trajectory 7 spent "
-              "most of its length off the ink.",
-         numbers=["trajectory 7   185 cm   40% of the path on shapes"],
-         figs=[("traj07.png", "trajectory 7 on the raw lid scan · Oct 21")]),
+         line="Tape and walls counted as information, so the path wandered off the ink.",
+         numbers="trajectory 7   185 cm   40% of the path on shapes",
+         figs=[("traj07.png", "trajectory 7 on the raw lid scan")]),
     dict(title="Tray phantom", short="Nov 12–13", date="Nov 12 – 13, 2026",
-         body="We moved from a box lid to a tray with painted shapes. The probe touches the tray at 1 N to find "
-              "its surface, and only dark paint counts as information. A penalty near the wall and a stricter "
-              "line search took the plan from some of the shapes to all of them.",
-         numbers=["trajectory 37   53 cm    72% of shapes covered", "trajectory 51   156 cm   98% of shapes covered"],
+         line="A wall penalty and stricter steps took the plan from some shapes to all of them.",
+         numbers="trajectory 37   53 cm   72% covered          trajectory 51   156 cm   98% covered",
          figs=[("traj37.png", "trajectory 37 · Nov 12 · ink-only map, short but incomplete"),
                ("traj51.png", "trajectory 51 · Nov 13 · wall penalty + strict step, every shape")]),
     dict(title="Bioimpedance", short="Nov 13", date="Nov 12 – 13, 2026",
-         body="A MAX30009 chip on the probe measures impedance while the arm traces. The best run on trajectory "
-              "51 covered 94% of the path. Phase sat near −5° to −7° over the painted shapes and −1.5° to −4° "
-              "on bare tray.",
-         numbers=["trajectory 37 at 2 N   862 readings in 97 s", "trajectory 51          3,116 readings, 165 of 172 waypoints"],
+         line="Phase drops over the painted shapes: about −6° against −3° on bare tray.",
+         numbers="trajectory 51: 3,116 readings, 94% of the path      trajectory 37: 862 readings at 2 N",
          figs=[("bis51_path.png", "trajectory 51 · tip path coloured by time, with force, |Z| and phase"),
-               ("bis37_path.png", "trajectory 37 · 2 N, fixed probe direction, full 0.53 m")]),
+               ("bis37_path.png", "trajectory 37 · 2 N, fixed probe direction")]),
     dict(title="Latest capture", short="Nov 19", date="Nov 19, 2026",
-         body="A new scan and touch, planned with the trajectory 51 recipe. Coverage holds at 95%, but black ink "
-              "still drops out of the depth image and blanks part of the slanted bar. It has not been traced yet.",
-         numbers=["trajectory 52   180 waypoints   159 cm   95% covered"],
+         line="A new scan planned with the same recipe. Not traced yet.",
+         numbers="trajectory 52   180 waypoints   159 cm   95% covered",
          figs=[("traj52.png", "trajectory 52 on the 19 November capture")],
-         extra=("viewer/steps-3d-2026-11-19.html", "Open the 3D viewer: raw scan to path in ten steps (35 MB)")),
+         extra=("viewer/steps-3d-2026-11-19.html", "Open the 3D viewer (35 MB)")),
 ]
 
 E = html.escape
@@ -146,7 +133,6 @@ def index():
     out = head(SITE, "", "A map of the project, from the first simulation to ergodic, force-controlled bioimpedance scanning. Each stop opens its own page.")
     out += f"""<header class="top wrap">
   <div><h1 class="site">{SITE}</h1><p class="mono muted">{SUB}</p></div>
-  <p class="mono muted hint">Follow the path. Each stop opens its own page.</p>
 </header>
 <main class="wrap map-wrap">
   {map_svg("desktop")}
@@ -165,24 +151,21 @@ def stop_page(i):
         f'<figure><a href="{prefix}assets/fig/{f}"><img src="{prefix}assets/fig/{f}" alt="{E(c)}" loading="lazy"></a>'
         f'<figcaption class="mono muted">{E(c)}</figcaption></figure>'
         for f, c in s["figs"])
-    nums = "".join(f"<li>{E(n)}</li>" for n in s["numbers"])
-    extra = f'<p><a class="textlink" href="{prefix}{s["extra"][0]}">{E(s["extra"][1])} →</a></p>' if s.get("extra") else ""
+    extra = f' <a class="textlink" href="{prefix}{s["extra"][0]}">{E(s["extra"][1])} →</a>' if s.get("extra") else ""
     prev_link = f'<a href="{num(i - 1)}.html">← {num(i - 1)}&nbsp; {E(STOPS[i - 1]["title"])}</a>' if i > 0 else '<span></span>'
     next_link = f'<a href="{num(i + 1)}.html">{num(i + 1)}&nbsp; {E(STOPS[i + 1]["title"])} →</a>' if i < len(STOPS) - 1 else f'<a href="{prefix}index.html">Back to the map →</a>'
-    out = head(f'{s["title"]} · {SITE}', prefix, s["body"][:150])
+    out = head(f'{s["title"]} · {SITE}', prefix, s["line"])
     out += f"""<header class="wrap stop-top">
   <a class="back" href="{prefix}index.html">← Project map</a>
   <div class="where"><span class="mono muted">{num(i)} / {len(STOPS):02d}</span>{mini_map(i, prefix)}</div>
 </header>
-<main class="wrap page{' two' if len(s['figs']) > 1 else ''}">
+<main class="wrap page">
+  <div class="figs{' two' if len(s['figs']) > 1 else ''}">{figs}</div>
   <div class="text">
-    <p class="mono date">{E(s["date"]).upper()}</p>
-    <h1 class="title">{E(s["title"])}</h1>
-    <p class="body">{E(s["body"])}</p>
-    {f'<ul class="nums mono">{nums}</ul>' if nums else ''}
-    {extra}
+    <h1 class="title">{E(s["title"])}<span class="sep">·</span><span class="when">{E(s["date"])}</span></h1>
+    <p class="line">{E(s["line"])}{extra}</p>
+    {f'<p class="mono muted nums">{E(s["numbers"])}</p>' if s["numbers"] else ''}
   </div>
-  <div class="figs">{figs}</div>
 </main>
 <nav class="wrap pager" aria-label="Previous and next stop">{prev_link}{next_link}</nav>
 <footer class="wrap foot"><p class="mono muted">{CREDIT}</p></footer>
