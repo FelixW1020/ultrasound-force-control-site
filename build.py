@@ -9,7 +9,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 PATH = json.load(open(os.path.join(ROOT, "assets", "map-path.json")))
 
 SITE = "Ergodic ultrasound scanning"
-SUB = "UR3e · Duke University · Dec 2024 – Nov 2026"
+SUB = "UR3e · Duke University"
 CREDIT = "Built in a Duke University robotics lab. Planner by Jacob Search, after Sun et al. (IEEE T-RO, 2025)."
 
 # one entry per stop on the map, in order
@@ -144,7 +144,19 @@ def index():
     out += f"""<header class="top wrap">
   <div><h1 class="site">{SITE}</h1><p class="mono muted">{SUB}</p></div>
 </header>
+<section class="wrap intro" aria-label="What this project is">
+  <div class="intro-text">
+    <p class="lead">A robot arm that scans a surface on its own. It looks at the surface, plans where to spend its time, then follows that path in contact while a sensor measures what it touches.</p>
+    <p class="intro-body">It is groundwork for robotic ultrasound and bioimpedance scanning. The tests here use a tray with painted shapes that stand in for the areas worth scanning.</p>
+  </div>
+  <ol class="how">
+    <li><img src="assets/fig/intro_scan.png" width="1150" height="1150" alt="Depth-camera scan of the tray, in the camera's own colours"><p><b>1</b> Look</p><span>a depth camera scans the tray</span></li>
+    <li><img src="assets/fig/traj51.png" width="1150" height="1150" alt="Planned path over the tray, passing through every dark shape"><p><b>2</b> Plan</p><span>the path spends more time on the dark shapes</span></li>
+    <li><img src="assets/fig/intro_phase.png" width="1150" height="1150" alt="Readings along the traced path, darker where the impedance phase is lower, mostly over the shapes"><p><b>3</b> Trace and measure</p><span>impedance phase along the path; darker is lower</span></li>
+  </ol>
+</section>
 <main class="wrap map-wrap">
+  <p class="mono muted map-label">How it got here · Dec 2024 – Nov 2026 · pick a stop</p>
   {map_svg("desktop")}
   {map_svg("mobile")}
   <ol class="previews" aria-label="Stops">{previews()}</ol>

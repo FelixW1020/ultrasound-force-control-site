@@ -26,7 +26,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 /* ---------- map page ---------- */
 .top { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-top: 56px; }
 .site { font: 400 18px/24px var(--sans); margin: 0 0 4px; }
-.map-wrap { padding-top: 40px; padding-bottom: 32px; }
+.map-wrap { padding-top: 72px; padding-bottom: 32px; }
 .map { display: block; width: 100%; height: auto; overflow: visible; }
 .map-mobile { display: none; }
 .g { stroke: var(--ink); stroke-opacity: .045; stroke-width: 1; }
@@ -45,6 +45,19 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .stop:hover .m:not(.end), .stop:focus-visible .m:not(.end), .stop.lit .m:not(.end) { fill: var(--accent); stroke: var(--bg); r: 12; }
 .stop:hover .t, .stop:focus-visible .t, .stop.lit .t { text-decoration: underline; text-underline-offset: 4px; }
 .stop:focus-visible { outline: none; }
+/* intro: what the project is */
+.intro { display: grid; grid-template-columns: 440px 1fr; gap: 64px; padding-top: 48px; align-items: start; }
+.intro > * { min-width: 0; }
+.lead { font: 400 22px/32px var(--sans); letter-spacing: -.005em; margin: 0 0 16px; }
+.intro-body { font: 400 16px/25px var(--sans); color: var(--muted); margin: 0; }
+.how { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.how li { min-width: 0; display: grid; gap: 6px; align-content: start; }
+.how img { width: 100%; aspect-ratio: 1; object-fit: contain; margin-bottom: 4px; }
+.how p { font: 400 15px/20px var(--sans); margin: 0; }
+.how b { font: 500 12px var(--mono); color: var(--accent); margin-right: 8px; }
+.how span { font: 400 13px/19px var(--sans); color: var(--muted); }
+.map-label { margin: 0 0 16px; }
+
 /* preview strip under the map (Figma component: PreviewCard) */
 .previews { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 16px; }
 .previews li { min-width: 0; }
@@ -91,6 +104,7 @@ figure img { background: var(--fig-bg); border: 1px solid var(--rule); width: 10
 @media (max-width: 1000px) {
   :root { --gutter: 32px; }
   .previews { grid-template-columns: repeat(4, 1fr); row-gap: 28px; }
+  .intro { grid-template-columns: 1fr; gap: 32px; }
 }
 @media (max-width: 720px) {
   :root { --gutter: 16px; }
@@ -99,6 +113,10 @@ figure img { background: var(--fig-bg); border: 1px solid var(--rule); width: 10
   .map-desktop { display: none; }
   .map-mobile { display: block; max-width: 420px; }
   .previews { grid-template-columns: 1fr; gap: 20px; }
+  .lead { font-size: 19px; line-height: 28px; }
+  .how { gap: 12px; }
+  .how span { display: none; }
+  .map-wrap { padding-top: 48px; }
   .preview { grid-template-columns: 120px 1fr; column-gap: 14px; row-gap: 2px; align-items: start; }
   .preview img { grid-row: span 3; }
   .map-wrap { padding-top: 24px; }
