@@ -8,8 +8,8 @@ import html, json, os
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PATH = json.load(open(os.path.join(ROOT, "assets", "map-path.json")))
 
-SITE = "Ergodic ultrasound scanning"
-SUB = "Robot scanning for pigmented skin lesions · Duke University"
+SITE = "Toward robotic scanning of pigmented skin"
+SUB = "Ergodic path planning, force control and bioimpedance sensing on a UR3e arm · Duke University · 2024–2026"
 CREDIT = "Built in a Duke University robotics lab. Planner by Jacob Search, after Sun et al. (IEEE T-RO, 2025)."
 
 # one entry per stop on the map, in order
@@ -142,7 +142,7 @@ def previews():
 def index():
     out = head(SITE, "", "A map of the project, from the first simulation to ergodic, force-controlled bioimpedance scanning. Each stop opens its own page.")
     out += f"""<header class="top wrap">
-  <div><h1 class="site">{SITE}</h1><p class="mono muted">{SUB}</p></div>
+  <div><h1 class="site">{SITE}</h1><p class="subtitle">{SUB}</p></div>
 </header>
 <section class="wrap why" aria-label="Why this matters">
   <div>

@@ -1,4 +1,4 @@
-# Ergodic ultrasound scanning: project map
+# Toward robotic scanning of pigmented skin: project site
 
 The home page is a map: one path through seven dated stops, from the first simulation (Dec 2024)
 to the latest capture (Nov 2026). Each stop opens a short page with its figure.
