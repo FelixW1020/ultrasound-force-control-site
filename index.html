@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ergodic Ultrasound</title>
+<meta name="description" content="How a UR3e research project went from a PyBullet simulation to ergodic, force-controlled bioimpedance scanning: fifty-two planned trajectories, figures and a 3D viewer.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>
+  try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Ergodic Ultrasound, back to top">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M3 17 L7 6 L11 14 L15 4 L19 12" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3" cy="17" r="2.2" fill="var(--go)"/><rect x="17" y="10" width="4" height="4" fill="var(--ink)"/></svg>
+      Ergodic Ultrasound
+    </a>
+    <nav class="links" aria-label="Sections">
+      <a href="#method">Method</a>
+      <a href="#evolution">Evolution</a>
+      <a href="#trajectories" class="keep">Trajectories</a>
+      <a href="#bioimpedance">Bioimpedance</a>
+      <a href="#viewer">3D viewer</a>
+      <button class="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4Z" fill="currentColor"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-row">
+      <div class="hero-text">
+        <p class="eyebrow">UR3e · depth camera · force sensor · MAX30009 BIS — 2024–2026</p>
+        <h1 class="display">Teaching a robot arm to sweep a surface by information, and feel it as it goes.</h1>
+        <p class="lead">A camera scan becomes an information map. An ergodic planner turns that map into a path that spends time where the information is. The arm traces the path under force control while a bioimpedance chip reads the tissue underneath. This page follows the project from its first simulation to fifty-two planned trajectories.</p>
+        <div class="ctas">
+          <a class="btn primary" href="#trajectories">See the trajectories <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="btn secondary" href="#viewer">Open the 3D viewer <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </div>
+      </div>
+      <figure class="card hero-fig fig" style="margin:0">
+        <a href="assets/fig/traj51.png"><img class="fig-img" src="assets/fig/traj51.png" width="1200" height="1200" alt="Trajectory 51: a magenta path over the tray phantom that passes through every dark ink shape"></a>
+        <figcaption class="data">trajectory51 · 177 waypoints · 1.56 m on the tray phantom</figcaption>
+      </figure>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>52</b><span class="small">trajectories planned, from a raw lid scan to the tray phantom</span></div>
+      <div class="stat"><b>98%</b><span class="small">of the shape area within 5 mm of trajectory 51</span></div>
+      <div class="stat"><b>94%</b><span class="small">of a 1.56 m path traced in contact with live bioimpedance</span></div>
+      <div class="stat"><b>19</b><span class="small">bioimpedance trials, each logging contact force, impedance magnitude and phase</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="method">
+  <div class="wrap">
+    <p class="eyebrow">01 — Method</p>
+    <div class="section-head">
+      <h2 class="h2">Scan, plan, trace, measure.</h2>
+      <p class="body">Every run goes through the same six stages. The planner minimises a kernel ergodic metric with iLQR, so the time the probe spends in a region matches how much information the scan says is there.</p>
+    </div>
+    <ol class="pipeline">
+      <li class="step"><span class="eyebrow">01</span><strong>Scan</strong><span class="small">SR305 depth cloud of the phantom, moved into the robot base frame.</span></li>
+      <li class="step"><span class="eyebrow">02</span><strong>Calibrate</strong><span class="small">Hand-eye transform from OpenCV AX = XB, checked by touching known points.</span></li>
+      <li class="step"><span class="eyebrow">03</span><strong>Map</strong><span class="small">Ink darkness becomes an information density φ on a 100 × 100 grid.</span></li>
+      <li class="step"><span class="eyebrow">04</span><strong>Plan</strong><span class="small">Kernel ergodic metric minimised with iLQR; JAX supplies the gradients.</span></li>
+      <li class="step"><span class="eyebrow">05</span><strong>Trace</strong><span class="small">Admittance control holds 1–2 N while the tip follows the waypoints.</span></li>
+      <li class="step"><span class="eyebrow">06</span><strong>Measure</strong><span class="small">MAX30009 bioimpedance, |Z| and phase, logged along the path.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="evolution">
+  <div class="wrap">
+    <p class="eyebrow">02 — Evolution</p>
+    <div class="section-head"><h2 class="h2">Two years, five phases.</h2><span></span></div>
+    <ol class="timeline">
+      <li class="phase"><div class="marker"><i></i><span></span></div><p class="eyebrow">Dec 2024 – Jun 2025</p><h3 class="h3">Simulation and first contact</h3><p class="small">PyBullet model of the UR3e, an admittance controller, and the first colour-to-depth camera calibration.</p><p class="data">UR3Controller.py · utils.py</p></li>
+      <li class="phase"><div class="marker"><i></i><span></span></div><p class="eyebrow">Sep 2026</p><h3 class="h3">Knowing where the camera is</h3><p class="small">OpenCV hand-eye calibration (Tsai, Park, Horaud, Andreff, Daniilidis), cross-checked by touching points: about 6 mm median error.</p><p class="data">cameraCalibration_bullet.py · boardRun.py</p></li>
+      <li class="phase"><div class="marker"><i></i><span></span></div><p class="eyebrow">Early Oct 2026</p><h3 class="h3">Tracing under force</h3><p class="small">Waypoint paths traced in contact, gain calibrated at touch, a ringing watchdog, and a speed vs force-error mixed-effects benchmark.</p><p class="data">contactTrace.py · waypointTrace.py</p></li>
+      <li class="phase"><div class="marker"><i></i><span></span></div><p class="eyebrow">Oct 21 – 29</p><h3 class="h3">First ergodic plans</h3><p class="small">Kernel-ergodic iLQR on lid scans, ink-only information maps, bioimpedance streamed from the MAX30009. Trajectories 7–26.</p><p class="data">ergodicPlanner.py · prepCloud.py</p></li>
+      <li class="phase"><div class="marker"><i></i><span></span></div><p class="eyebrow">Nov 3 – 19</p><h3 class="h3">The tray phantom</h3><p class="small">1 N touch zeroing, automatic candidate thresholds, wall penalty, strict line search. Trajectories 27–52 and a 94% traced BIS run.</p><p class="data">candCloud.py · bisTrial.py</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="trajectories">
+  <div class="wrap">
+    <p class="eyebrow">03 — Trajectories</p>
+    <div class="section-head">
+      <h2 class="h2">From scribbles to coverage.</h2>
+      <p class="body">The same planner, fed better inputs. Each step below fixed one thing the previous plan got wrong: what counts as information, where the path is allowed to go, and how far the optimiser may step.</p>
+    </div>
+    <div class="fig-row">
+      <figure class="card fig" style="margin:0">
+        <a href="assets/fig/traj07.png"><img class="fig-img" src="assets/fig/traj07.png" loading="lazy" alt="Trajectory 7 on the raw lid scan: the path loops over paper, tape and tray wall as well as the ink"></a>
+        <figcaption><p class="eyebrow">Trajectory 7 · Oct 21</p><h3 class="h3">Planning on the raw scan</h3><p class="small">Tape, tray walls and paper all counted as information, so the path wandered off the shapes.</p><p class="data ink">185 cm · 40% on shapes · 61% cov</p></figcaption>
+      </figure>
+      <figure class="card fig" style="margin:0">
+        <a href="assets/fig/traj37.png"><img class="fig-img" src="assets/fig/traj37.png" loading="lazy" alt="Trajectory 37: a short path that visits four of the shapes and skips the rest"></a>
+        <figcaption><p class="eyebrow">Trajectory 37 · Nov 12</p><h3 class="h3">Focused, but incomplete</h3><p class="small">Ink-only map on the tray. Short and on target, but it skipped shapes entirely.</p><p class="data ink">53 cm · 68% on shapes · 72% cov</p></figcaption>
+      </figure>
+      <figure class="card fig" style="margin:0">
+        <a href="assets/fig/traj51.png"><img class="fig-img" src="assets/fig/traj51.png" loading="lazy" alt="Trajectory 51: the path visits every shape and stays inside the tray wall"></a>
+        <figcaption><p class="eyebrow">Trajectory 51 · Nov 13</p><h3 class="h3">Complete coverage</h3><p class="small">Wall penalty plus a strict line search: every shape is visited and the path stays on the tray.</p><p class="data ink">156 cm · 98% cov · worst shape 96%</p></figcaption>
+      </figure>
+      <figure class="card fig" style="margin:0">
+        <a href="assets/fig/traj52.png"><img class="fig-img" src="assets/fig/traj52.png" loading="lazy" alt="Trajectory 52 on the 19 November capture: full coverage, with part of the slanted bar missing from the scan"></a>
+        <figcaption><p class="eyebrow">Trajectory 52 · Nov 19</p><h3 class="h3">New capture, same recipe</h3><p class="small">Fresh scan and touch. Coverage holds at 95%; black ink dropout blanks part of the slanted bar.</p><p class="data ink">159 cm · 95% cov · not yet traced</p></figcaption>
+      </figure>
+    </div>
+    <div class="legend data" aria-label="Legend">
+      <span><span class="start">●</span>&nbsp; start</span><span>■&nbsp; end</span><span><span class="path">—</span>&nbsp; planned path</span><span>▮&nbsp; ink (information)</span>
+    </div>
+  </div>
+</section>
+
+<section id="bioimpedance">
+  <div class="wrap">
+    <p class="eyebrow">04 — Bioimpedance</p>
+    <div class="section-head">
+      <h2 class="h2">What the probe felt.</h2>
+      <p class="body">In the 94% run of trajectory 51 (3,116 readings), phase sat near −5° to −7° on every dark shape against −1.5° to −4° on plain tray, and |Z| dipped from 4.5–5 Ω to 2.9 Ω on the slanted bar.</p>
+    </div>
+    <div class="bis-grid">
+      <figure class="card fig" style="margin:0">
+        <a href="assets/fig/bis51_path.png"><img class="fig-img" src="assets/fig/bis51_path.png" loading="lazy" alt="Trajectory 51 trial: tip path on the tray coloured by time, beside force, impedance magnitude and phase against time"></a>
+        <figcaption class="data">trajectory51 · 13 Nov 13:56 · tip path coloured by time, with force, |Z| and phase against time</figcaption>
+      </figure>
+      <figure class="card fig" style="margin:0">
+        <a href="assets/fig/bis51_map.png"><img class="fig-img" src="assets/fig/bis51_map.png" loading="lazy" alt="The same trial split into shape sections A to E, with force, impedance and phase per section and a map of where each section lies"></a>
+        <figcaption class="data">the same run split by shape (A–E): force, |Z| and phase per section, and where each section sits on the tray · 165 of 172 waypoints reached</figcaption>
+      </figure>
+    </div>
+    <div class="bis-grid">
+      <figure class="card fig" style="margin:0">
+        <a href="assets/fig/bis37_path.png"><img class="fig-img" src="assets/fig/bis37_path.png" loading="lazy" alt="Trajectory 37 trial at 2 N: tip path and force, impedance and phase against time, with shapes A to D shaded"></a>
+        <figcaption class="data">trajectory37 · 12 Nov 16:50 · 2 N, fixed probe direction, full 0.53 m in 97 s</figcaption>
+      </figure>
+      <div class="card">
+        <h3 class="h3">Shape by shape, trajectory 37</h3>
+        <p class="small">Median readings while the tip was on each shape (letters match the grey bands in the figure). Plain tray reads 4.7–4.9 Ω and −5.2° to −5.9°.</p>
+        <table class="shapes">
+          <thead><tr><th>Shape</th><th class="num">|Z|</th><th class="num">Phase</th></tr></thead>
+          <tbody>
+            <tr><td>A&nbsp; double bars</td><td class="num">3.8 Ω</td><td class="num">−10.2°</td></tr>
+            <tr><td>B&nbsp; lower bar</td><td class="num">4.6 Ω</td><td class="num">−7.2°</td></tr>
+            <tr><td>C&nbsp; middle bar</td><td class="num">4.3 Ω</td><td class="num">−8.2°</td></tr>
+            <tr><td>D&nbsp; three bars</td><td class="num">4.3 Ω</td><td class="num">−7.3°</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="viewer" class="viewer">
+  <div class="wrap">
+    <div class="viewer-text">
+      <p class="eyebrow">05 — 3D viewer</p>
+      <h2 class="h2">Ten steps, one page.</h2>
+      <p class="body">Follow the 19 November capture from raw scan to planned path: whiteness, the 1 N touch, flattening, the boundary cut, three candidate thresholds and trajectory 52. Drag to rotate, scroll to zoom.</p>
+      <p class="data">35 MB · best on a desktop browser</p>
+      <a class="btn primary" href="viewer/steps-3d-2026-11-19.html">Open the 3D viewer <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <figure class="card fig" style="margin:0">
+      <a href="viewer/steps-3d-2026-11-19.html"><img class="fig-img" src="assets/fig/scan_1119.png" loading="lazy" alt="The 19 November capture in 3D, top and side views"></a>
+      <figcaption class="data">base_20261119-135410 · the capture behind trajectory 52</figcaption>
+    </figure>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="credits">
+      <strong>Credits</strong>
+      <p class="small">Built in a Duke University robotics lab. Ergodic planner by Jacob Search, after Sun et al., “Fast Ergodic Search with Kernel Functions” (IEEE T-RO, 2025). Page by Felix Wang.</p>
+    </div>
+    <p class="data">Figures from lab data · source code private</p>
+  </div>
+</footer>
+
+<script>
+  document.querySelector(".theme-toggle").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+  });
+</script>
+</body>
+</html>
