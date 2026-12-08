@@ -107,7 +107,7 @@ def map_svg(kind):
             px = tx - 6 if anchor == "start" else tx - w + 6
             plate = f'<rect class="plate" x="{px}" y="{ty - 16}" width="{w}" height="64"/>'
         stops.append(
-            f'<a class="stop" href="stops/{num(i)}.html" aria-label="{num(i)} {E(s["title"])}, {E(s["date"])}">'
+            f'<a class="stop" data-i="{i}" href="stops/{num(i)}.html" aria-label="{num(i)} {E(s["title"])}, {E(s["date"])}">'
             f'<circle class="hit" cx="{x}" cy="{y}" r="26"/>{plate}{label}{marker(i, x, y)}</a>'
         )
     return (f'<svg class="map map-{kind}" viewBox="0 0 {W} {H}" role="img" aria-label="Project map: seven stops from '
@@ -129,6 +129,16 @@ def mini_map(current, prefix):
             f'<path class="mm-route" d="{p["d"]}"/>{"".join(links)}</svg>')
 
 
+def previews():
+    return "".join(
+        f'<li><a class="preview" data-i="{i}" href="stops/{num(i)}.html">'
+        f'<img src="assets/thumb/{num(i)}.jpg" width="480" height="360" alt="" loading="lazy">'
+        f'<span class="meta mono"><b>{num(i)}</b> {E(s["short"])}</span>'
+        f'<span class="ptitle">{E(s["title"])}</span>'
+        f'<span class="pline">{E(s["line"])}</span></a></li>'
+        for i, s in enumerate(STOPS))
+
+
 def index():
     out = head(SITE, "", "A map of the project, from the first simulation to ergodic, force-controlled bioimpedance scanning. Each stop opens its own page.")
     out += f"""<header class="top wrap">
@@ -137,8 +147,19 @@ def index():
 <main class="wrap map-wrap">
   {map_svg("desktop")}
   {map_svg("mobile")}
+  <ol class="previews" aria-label="Stops">{previews()}</ol>
 </main>
 <footer class="wrap foot"><p class="mono muted">{CREDIT}</p></footer>
+<script>
+  // hovering a stop on the map highlights its preview, and the other way round
+  const on = (i, v) => document.querySelectorAll(`[data-i="${{i}}"]`).forEach(el => el.classList.toggle("lit", v));
+  document.querySelectorAll("[data-i]").forEach(el => {{
+    el.addEventListener("mouseenter", () => on(el.dataset.i, true));
+    el.addEventListener("mouseleave", () => on(el.dataset.i, false));
+    el.addEventListener("focus", () => on(el.dataset.i, true));
+    el.addEventListener("blur", () => on(el.dataset.i, false));
+  }});
+</script>
 </body>
 </html>
 """
